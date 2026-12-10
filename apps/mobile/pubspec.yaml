@@ -1,0 +1,46 @@
+name: teryaq_bank
+description: "Teryaq Bank (ترياق بنك) wallet app."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  # Opens teryaqpay:// links (pay requests from Teryaq Market and shops).
+  app_links: ^7.2.2
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  # API token in the Android Keystore / iOS Keychain, never in plain prefs.
+  flutter_secure_storage: ^11.2.0
+  http: ^1.6.0
+  image_picker: ^1.2.4
+  mobile_scanner: ^7.5.0
+  # Draws QR codes (my wallet, shop QR); mobile_scanner reads them.
+  qr_flutter: ^4.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+
+  # Cairo (SIL Open Font License, assets/fonts/OFL.txt), bundled so the app
+  # never needs the network to render Arabic text.
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo_400Regular.ttf
+        - asset: assets/fonts/Cairo_600SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Cairo_700Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Cairo_800ExtraBold.ttf
+          weight: 800

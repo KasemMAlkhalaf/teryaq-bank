@@ -1,0 +1,67 @@
+# Local development stack for Teryaq Bank.
+# Ports are bound to 127.0.0.1 only and chosen not to clash with the
+# Teryaq Maps API (8000 / 5433) or Teryaq Market (8100 / 5434 / 6380).
+name: teryaq-bank
+
+x-backend: &backend
+  build:
+    # The image copies nothing from the repo (code is bind-mounted).
+    context: infrastructure/docker/php
+  image: teryaq-bank-php:dev
+  working_dir: /app
+  volumes:
+    - ./backend:/app
+    # vendor lives in a named volume: much faster than the Windows bind mount.
+    - vendor:/app/vendor
+  # No env_file: Laravel reads backend/.env itself. Exporting it as real
+  # environment variables would override the test settings in phpunit.xml.
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  api:
+    <<: *backend
+    # Several PHP workers, so parallel requests (and ledger concurrency) are real.
+    environment:
+      PHP_CLI_SERVER_WORKERS: "4"
+    ports:
+      - "127.0.0.1:8200:8000"
+
+  queue:
+    <<: *backend
+    command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=2"]
+    profiles: ["workers"]
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: teryaq_bank
+      POSTGRES_USER: teryaq_bank
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-bank_dev_password}
+    ports:
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres/init-test-db.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U teryaq_bank -d teryaq_bank"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6381:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  vendor:
+  pgdata:

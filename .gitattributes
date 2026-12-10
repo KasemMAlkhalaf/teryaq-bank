@@ -1,0 +1,5 @@
+# LF in the repo on every OS (the PHP code style check expects it).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
