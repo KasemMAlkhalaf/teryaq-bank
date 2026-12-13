@@ -63,6 +63,27 @@ void main() {
     expect(find.text('••••••'), findsOneWidget);
   });
 
+  testWidgets('an agent sees the agent balance on the home screen, apart from the wallet', (tester) async {
+    final bank = FakeBank()
+      ..roles = ['customer', 'agent']
+      ..balance = 0;
+    await signIn(tester, bank);
+
+    expect(find.text('0 ل.س'), findsOneWidget);
+    expect(find.text('رصيد الوكيل'), findsOneWidget);
+    expect(find.text('5,000,000 ل.س'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('agent-float')));
+    await tester.pumpAndSettle();
+    expect(find.text('نقطة الوكيل'), findsOneWidget);
+  });
+
+  testWidgets('a customer has no agent balance card', (tester) async {
+    final bank = FakeBank();
+    await signIn(tester, bank);
+    expect(find.byKey(const ValueKey('agent-float')), findsNothing);
+    expect(bank.requests.where((r) => r.url.path.endsWith('/agent')), isEmpty);
+  });
+
   testWidgets('send: confirm the real recipient, a wrong PIN asks again, then a receipt', (tester) async {
     final bank = FakeBank();
     await signIn(tester, bank);

@@ -15,6 +15,8 @@ class FakeBank {
   final movements = <Map<String, dynamic>>[];
   final paidKeys = <String, Map<String, dynamic>>{};
   bool expireTokens = false;
+  List<String> roles = ['customer'];
+  int agentFloat = 500000000;
 
   ApiClient client() => ApiClient(baseUrl: 'http://bank.test/api/v1', tokens: store, client: MockClient(_handle));
 
@@ -25,7 +27,7 @@ class FakeBank {
 
   Map<String, dynamic> get user => {
     'id': 1, 'name': 'رامي حداد', 'phone': '+963999000011', 'phone_verified': true,
-    'kyc': {'level': 1, 'label': 'أساسي'}, 'pin_set': true, 'security_hold_until': null, 'roles': ['customer'],
+    'kyc': {'level': 1, 'label': 'أساسي'}, 'pin_set': true, 'security_hold_until': null, 'roles': roles,
   };
 
   void _move(String type, String label, bool incoming, int amount, String? who, {String? note}) {
@@ -57,6 +59,9 @@ class FakeBank {
     http.Response badPin() => _error(422, 'pin_invalid', 'الرقم السري غير صحيح. بقي لك 4 محاولات.', {'attempts_left': 4});
 
     switch ((r.method, path)) {
+      case ('GET', 'agent') when roles.contains('agent'):
+        return _json({'data': {'number': '700000000393', 'number_display': '7000 0000 0393', 'business_name': 'محل الأمانة',
+          'balance_minor': agentFloat, 'status': 'active', 'status_label': 'فعّال'}});
       case ('GET', 'auth/me'):
         return _json({'data': user});
       case ('POST', 'auth/logout'):

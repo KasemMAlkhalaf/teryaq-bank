@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import '../../widgets/brand.dart';
 import '../../widgets/common.dart';
 import '../account/pin_screen.dart';
+import '../agent/agent_screen.dart';
 import '../bills/bills_screen.dart';
 import '../cards/cards_screen.dart';
 import '../cash_out/cash_out_screen.dart';
@@ -28,6 +29,9 @@ class HomeTab extends StatefulWidget {
 
 class _HomeTabState extends State<HomeTab> {
   Future<(Wallet, List<Movement>)>? _load;
+
+  /// An agent's float: a second balance besides the personal wallet.
+  Future<AgentFloat>? _agent;
   bool _hideBalance = false;
   ValueNotifier<int>? _version;
 
@@ -52,13 +56,16 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   void _reload() {
-    final api = AppScope.of(context).api;
+    final scope = AppScope.of(context);
+    final api = scope.api;
     setState(() {
       _load = () async {
         final results = await Future.wait([api.wallet(), api.movements(perPage: 5)]);
         return (results[0] as Wallet, (results[1] as Paged<Movement>).items);
       }();
+      _agent = scope.session.user?.isAgent == true ? api.agentFloat() : null;
     });
+    _agent?.ignore();
     // If the screen goes away before this finishes (e.g. the session
     // ended), its error must not go unhandled.
     _load!.ignore();
@@ -91,6 +98,10 @@ class _HomeTabState extends State<HomeTab> {
             children.addAll([
               _BalanceCard(wallet: wallet, hidden: _hideBalance, onToggle: () => setState(() => _hideBalance = !_hideBalance)),
               const SizedBox(height: 16),
+              if (_agent != null) ...[
+                _AgentCard(float: _agent!, hidden: _hideBalance, onTap: () => _open(const AgentScreen())),
+                const SizedBox(height: 16),
+              ],
               ..._notices(wallet, user),
               _Actions(onOpen: _open),
               const SizedBox(height: 12),
@@ -135,6 +146,48 @@ class _HomeTabState extends State<HomeTab> {
       const SizedBox(height: 16),
     ],
   ];
+}
+
+/// For agents: the float they sell to customers for cash, kept apart from
+/// their own wallet above. Opens the agent's point of sale.
+class _AgentCard extends StatelessWidget {
+  const _AgentCard({required this.float, required this.hidden, required this.onTap});
+
+  final Future<AgentFloat> float;
+  final bool hidden;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<AgentFloat>(
+    future: float,
+    builder: (context, snap) => Card(
+      key: const ValueKey('agent-float'),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        onTap: onTap,
+        leading: const IconTile(Icons.store_mall_directory_outlined, size: 40),
+        title: const Text('رصيد الوكيل', style: TextStyle(fontWeight: FontWeight.w700)),
+        subtitle: Text(snap.data?.businessName ?? 'نقطة الإيداع والسحب النقدي'),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              snap.hasError
+                  ? 'تعذّر التحميل'
+                  : !snap.hasData
+                  ? '…'
+                  : hidden
+                  ? '••••••'
+                  : Money.format(snap.data!.balance),
+              style: const TextStyle(fontWeight: FontWeight.w800, fontFeatures: tabular),
+            ),
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_left_rounded, color: BrandColors.textMuted),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _Greeting extends StatelessWidget {
