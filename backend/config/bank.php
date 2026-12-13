@@ -189,5 +189,13 @@ return [
             'webhook_secret' => env('BANK_DEMO_TAXI_WEBHOOK_SECRET'),
             'webhook_url' => env('BANK_DEMO_TAXI_WEBHOOK_URL'),
         ],
+        // Kasho (a restaurant POS, separate project): its demo restaurant
+        // takes payments as the demo corner shop.
+        'kasho' => [
+            'owner' => '+963999000032',
+            'key' => env('BANK_DEMO_KASHO_KEY'),
+            'webhook_secret' => env('BANK_DEMO_KASHO_WEBHOOK_SECRET'),
+            'webhook_url' => env('BANK_DEMO_KASHO_WEBHOOK_URL'),
+        ],
     ],
 ];
