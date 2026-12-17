@@ -48,6 +48,9 @@ Route::prefix('merchants')->name('v1.merchants.')->middleware(['auth:sanctum', '
     Route::post('/', [MerchantController::class, 'apply'])->name('apply');
     Route::get('mine', [MerchantController::class, 'show'])->name('mine');
     Route::get('mine/payments', [MerchantController::class, 'payments'])->name('payments');
+    Route::post('mine/payments', [MerchantController::class, 'requestPayment'])->middleware(['idempotent', 'throttle:money'])->name('payments.request');
+    Route::get('mine/payments/{payment}', [MerchantController::class, 'payment'])->name('payments.show');
+    Route::post('mine/payments/{payment}/cancel', [MerchantController::class, 'cancelPayment'])->name('payments.cancel');
     Route::post('mine/payments/{payment}/refunds', [MerchantController::class, 'refund'])->middleware(['idempotent', 'throttle:money'])->name('refund');
     Route::get('mine/settlement', [MerchantController::class, 'settlement'])->name('settlement');
     Route::post('mine/payouts', [MerchantController::class, 'payout'])->middleware(['idempotent', 'throttle:money'])->name('payout');

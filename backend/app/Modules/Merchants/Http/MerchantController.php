@@ -48,10 +48,43 @@ class MerchantController
         ]);
     }
 
+    /** "Receive": the customer opens it by touching the owner's phone or scanning its QR code. */
+    public function requestPayment(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'amount_minor' => ['required', 'integer', 'min:1', 'max:100000000000'],
+            'description' => ['nullable', 'string', 'max:140'],
+        ]);
+        $intent = $this->payments->create(
+            $this->mine($request),
+            null,
+            $data + ['expires_in_minutes' => (int) config('bank.payments.app_ttl_minutes')],
+            'app:'.$request->header('Idempotency-Key'),
+            'app',
+        );
+
+        return ApiResponse::created($intent->toApi());
+    }
+
+    public function payment(Request $request, string $payment): JsonResponse
+    {
+        return ApiResponse::ok($this->findPayment($request, $payment)->load('entry')->toApi());
+    }
+
+    /** Only what was asked from the app: an order's request belongs to the shop's server. */
+    public function cancelPayment(Request $request, string $payment): JsonResponse
+    {
+        $intent = $this->findPayment($request, $payment);
+        if ($intent->source !== 'app') {
+            throw new DomainException('payment_not_cancellable', 'هذا الطلب من نظام المتجر، ويُلغى منه.', 409);
+        }
+
+        return ApiResponse::ok($this->payments->cancel($intent)->toApi());
+    }
+
     /** The owner refunds from the app (PIN). */
     public function refund(Request $request, string $payment): JsonResponse
     {
-        $merchant = $this->mine($request);
         $request->merge(['pin' => SyrianPhone::westernDigits(trim((string) $request->input('pin')))]);
         $data = $request->validate([
             'amount_minor' => ['required', 'integer', 'min:1'],
@@ -59,7 +92,7 @@ class MerchantController
             'pin' => ['required', 'string', 'digits:6'],
         ]);
         app(PinService::class)->verify($request->user(), $data['pin']);
-        $intent = PaymentIntent::where('merchant_id', $merchant->id)->findOrFail($payment);
+        $intent = $this->findPayment($request, $payment);
         $refund = $this->payments->refund($intent, (int) $data['amount_minor'], $data['reason'], (string) $request->header('Idempotency-Key'));
 
         return ApiResponse::created($refund->load('entry')->toApi());
@@ -113,6 +146,12 @@ class MerchantController
     {
         return Merchant::where('owner_user_id', $request->user()->id)->first()
             ?? throw new DomainException('merchant_not_found', 'لا يوجد حساب تاجر لهذا المستخدم.', 404);
+    }
+
+    /** Another merchant's payment is simply not found. */
+    private function findPayment(Request $request, string $id): PaymentIntent
+    {
+        return PaymentIntent::where('merchant_id', $this->mine($request)->id)->findOrFail($id);
     }
 
     /** @return array<string, mixed> */

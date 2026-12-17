@@ -247,6 +247,14 @@ class ApiClient {
 
   Future<Settlement> settlement() async => Settlement.fromJson(_data(await _send('GET', 'merchants/mine/settlement')));
 
+  /// Asks for an amount; the customer opens it by touch or QR code.
+  Future<ShopPayment> requestShopPayment({required int amount, String? note, required String key}) async =>
+      ShopPayment.fromJson(_data(await _send('POST', 'merchants/mine/payments', body: {'amount_minor': amount, 'description': ?note}, idempotencyKey: key)));
+
+  Future<ShopPayment> shopPayment(String id) async => ShopPayment.fromJson(_data(await _send('GET', 'merchants/mine/payments/$id')));
+
+  Future<void> cancelShopPayment(String id) => _send('POST', 'merchants/mine/payments/$id/cancel');
+
   Future<Receipt> payout({required int amount, required String pin, required String key}) async {
     final d = _data(await _send('POST', 'merchants/mine/payouts', body: {'amount_minor': amount, 'pin': pin}, idempotencyKey: key));
     return Receipt(title: 'تحويل إلى محفظتك الشخصية', reference: '${d['reference']}', amount: d['amount_minor'] as int);

@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "sy.teryaq.teryaq_bank",
+      "sha256_cert_fingerprints": ["F7:E5:DC:C4:58:BB:FB:D7:A4:1F:EC:0B:63:21:E5:6E:6C:81:6B:FA:A9:01:1D:7C:2E:97:B2:9E:B7:84:FC:93"]
+    }
+  }
+]

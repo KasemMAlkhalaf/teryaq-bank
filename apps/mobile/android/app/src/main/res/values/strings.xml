@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The site whose /t/… links open the app (also LINK_HOST in Dart). -->
+    <string name="link_host" translatable="false">bank.kasemalkhalaf.org</string>
+    <string name="tap_service">ترياق بنك: استلام باللمس</string>
+</resources>

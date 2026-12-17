@@ -19,6 +19,10 @@ class FakeBank {
   int agentFloat = 500000000;
   String mandateStatus = 'pending';
 
+  /// The signed-in user owns a shop, and the status of what it asked for.
+  bool merchant = false;
+  String shopPayment = 'requires_payment';
+
   Map<String, dynamic> get _mandate => {
     'id': 'mnd_test', 'merchant': {'name': 'جيم برو (تجريبي)', 'category': 'services'}, 'description': 'اشتراك شهري',
     'max_amount_minor': 15000000, 'interval_days': 25, 'status': mandateStatus,
@@ -143,6 +147,18 @@ class FakeBank {
         }}, 201);
       case ('GET', 'cards'):
         return _json({'data': [], 'meta': {'enabled': true, 'min_kyc_level': 2}});
+      case ('POST', 'merchants/mine/payments'):
+      case ('GET', 'merchants/mine/payments/pi_shop'):
+        return _json({'data': {'id': 'pi_shop', 'status': shopPayment, 'amount_minor': 2500000, 'qr_payload': 'teryaqpay://pay/pi_shop',
+          'net_minor': shopPayment == 'succeeded' ? 2475000 : null, 'ledger_reference': shopPayment == 'succeeded' ? 'TB1' : null}});
+      case ('POST', 'merchants/mine/payments/pi_shop/cancel'):
+        shopPayment = 'cancelled';
+        return _json({'data': {'id': 'pi_shop', 'status': shopPayment, 'amount_minor': 2500000, 'qr_payload': 'teryaqpay://pay/pi_shop'}});
+      case ('GET', 'merchants/mine/settlement') when merchant:
+        return _json({'data': {'date': '2026-12-17', 'payments': {'count': 0, 'gross_minor': 0, 'fees_minor': 0}, 'refunds': {'amount_minor': 0}, 'net_minor': 0, 'payouts_minor': 0}});
+      case ('GET', 'merchants/mine') when merchant:
+        return _json({'data': {'name': 'بقالة الحي (تجريبي)', 'code': 'K7Q2MX9A', 'status': 'active', 'status_label': 'فعّال', 'fee_bp': 100,
+          'qr_payload': 'teryaqpay://m/K7Q2MX9A', 'wallet': {'balance_minor': 0}}});
       case ('GET', 'merchants/mine'):
         return _error(404, 'merchant_not_found', 'لا يوجد حساب تاجر لهذا المستخدم.');
     }

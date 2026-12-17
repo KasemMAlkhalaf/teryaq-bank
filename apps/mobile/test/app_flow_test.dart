@@ -179,6 +179,13 @@ void main() {
     expect(find.text('90,000 ل.س'), findsOneWidget);
   });
 
+  testWidgets('a link touched or opened before signing in opens right after it', (tester) async {
+    final bank = FakeBank();
+    await signIn(tester, bank, links: Stream.value(Uri.parse('https://bank.kasemalkhalaf.org/t/pay/pi_test')));
+    expect(find.text('طلب دفع'), findsOneWidget);
+    expect(find.text('90,000 ل.س'), findsOneWidget);
+  });
+
   testWidgets('cash-out shows the 6-digit code for the agent', (tester) async {
     final bank = FakeBank();
     await signIn(tester, bank);

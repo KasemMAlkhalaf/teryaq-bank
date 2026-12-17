@@ -26,6 +26,20 @@ void main() {
     expect((PayLink.parse('7000 0000 0112') as PersonLink).to, '700000000112');
     expect((PayLink.parse('٠٩٩٩٠٠٠٠١٢') as PersonLink).to, '0999000012');
     expect(PayLink.parse('https://evil.example/pay'), isNull);
+    // NFC tags carry web addresses, of our site only.
+    expect(PayLink.web('teryaqpay://m/K7Q2MX9A'), 'https://bank.kasemalkhalaf.org/t/m/K7Q2MX9A');
+    expect((PayLink.parse('https://bank.kasemalkhalaf.org/t/m/K7Q2MX9A') as ShopLink).code, 'K7Q2MX9A');
+    expect((PayLink.parse('https://bank.kasemalkhalaf.org/t/pay/pi_abc123') as PayRequestLink).id, 'pi_abc123');
+    for (final bad in [
+      'https://bank.kasemalkhalaf.org.evil.example/t/m/K7Q2MX9A',
+      'https://evil.example/t/m/K7Q2MX9A',
+      'http://bank.kasemalkhalaf.org/t/m/K7Q2MX9A',
+      'https://bankxkasemalkhalaf.org/t/m/K7Q2MX9A',
+    ]) {
+      expect(PayLink.parse(bad), isNull, reason: bad);
+    }
+    expect('${PayLink.fromAddress(Uri.parse('https://any.host/t/pay/pi_abc123#/'))}', 'teryaqpay://pay/pi_abc123');
+    expect(PayLink.fromAddress(Uri.parse('https://any.host/#/')), isNull);
     expect(PayLink.parse('teryaqpay://pay/not-an-intent'), isNull);
     expect(PayLink.parse('teryaqpay://w/123'), isNull);
   });

@@ -277,6 +277,11 @@ A Next.js app in `apps/staff-dashboard`.
   - **Consent:** the customer approves one merchant, a maximum per charge and a minimum interval, with the PIN. A higher price needs a new mandate.
   - **Enforcement:** the bank refuses a charge above the maximum or before the interval, whatever the merchant asks. Balance, KYC limits, freezes and the security hold apply as for any payment.
   - **Ending it:** either side, at once. A charge is an ordinary payment intent (`source = mandate`), so refunds, settlement and webhooks work unchanged.
+- **ADR-14: tap to pay carries a link, never money or keys.**
+  - **What moves over NFC:** only an https link to a payment request (`/t/pay/{id}`) or a shop (`/t/m/{code}`). The customer's app fetches it from the bank and pays with the PIN, exactly like a QR. A copied or replayed tag can only show the same request, which is paid once and expires in 5 minutes.
+  - **Phone to phone:** the shop's Android phone emulates a read-only NFC Forum Type 4 tag (host card emulation) and shares only while the request screen is in front. No payment AID, so no card network and no secure element.
+  - **iPhone:** the same https link opens the web app, so iPhones pay without a native build. Android opens it in the app through a verified App Link.
+  - **Later:** the phone as a contactless card in shop terminals needs the card issuer of ADR-12.
 - **ADR-6: the 24-hour security hold after recovery.** Taking over a phone number is the most likely attack. The hold gives the real owner time to notice the SMS and call us.
 
 ## Data model

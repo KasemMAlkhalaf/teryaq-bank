@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\DB;
  *   reference); the customer's app opens it from a QR code or a link and
  *   pays with the PIN. A shop's printed QR lets the customer type the
  *   amount instead (the intent is created at payment time).
+ *   The owner can also ask for an amount from the app (source `app`).
  * - Paying is one entry: the customer is debited the amount, the merchant
  *   credited amount − fee, the bank's fee account the fee. The customer
  *   pays no fee.
@@ -48,7 +49,7 @@ class PaymentService
     ) {}
 
     /** @param array{amount_minor: int, reference?: ?string, description?: ?string, expires_in_minutes?: ?int, metadata?: ?array} $data */
-    public function create(Merchant $merchant, ?MerchantApiKey $key, array $data, string $idempotencyKey): PaymentIntent
+    public function create(Merchant $merchant, ?MerchantApiKey $key, array $data, string $idempotencyKey, string $source = 'api'): PaymentIntent
     {
         $this->merchants->assertActive($merchant);
         if ($existing = PaymentIntent::where('merchant_id', $merchant->id)->where('idempotency_key', $idempotencyKey)->first()) {
@@ -66,7 +67,7 @@ class PaymentService
             'id' => PaymentIntent::newId(),
             'merchant_id' => $merchant->id,
             'api_key_id' => $key?->id,
-            'source' => 'api',
+            'source' => $source,
             'amount_minor' => (int) $data['amount_minor'],
             'currency' => (string) config('bank.currency'),
             'status' => 'requires_payment',

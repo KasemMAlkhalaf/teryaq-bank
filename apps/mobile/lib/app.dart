@@ -52,7 +52,12 @@ class _TeryaqBankAppState extends State<TeryaqBankApp> {
     final navigator = _navigator.currentState;
     if (link == null || !_session.signedIn || navigator == null) return;
     _waiting = null;
-    navigator.push(MaterialPageRoute<void>(builder: (_) => payLinkScreen(link)));
+    // After the frame: signing in closes the sign-in screens right after the
+    // session changes, and would close this one with them.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _navigator.currentState?.push(MaterialPageRoute<void>(builder: (_) => payLinkScreen(link)));
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   @override

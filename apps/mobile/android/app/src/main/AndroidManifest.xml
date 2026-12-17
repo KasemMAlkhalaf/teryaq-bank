@@ -3,6 +3,10 @@
     <!-- Scanning payment QR codes and the identity selfie. -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <!-- Paying by touching a shop's tag or phone. Phones without NFC use QR. -->
+    <uses-permission android:name="android.permission.NFC"/>
+    <uses-feature android:name="android.hardware.nfc" android:required="false"/>
+    <uses-feature android:name="android.hardware.nfc.hce" android:required="false"/>
     <application
         android:label="ترياق بنك"
         android:allowBackup="false"
@@ -37,7 +41,35 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="teryaqpay"/>
             </intent-filter>
+            <!-- https://{link_host}/t/…: the same links on NFC tags. Verified
+                 by web/.well-known/assetlinks.json (the app's signing key).
+                 Android 16 opens web links on tags with VIEW; older versions
+                 with NDEF_DISCOVERED. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="@string/link_host" android:pathPrefix="/t/"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="https" android:host="@string/link_host" android:pathPrefix="/t/"/>
+            </intent-filter>
+            <!-- app_links handles every link; Flutter must not treat them as routes. -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
         </activity>
+        <service
+            android:name=".TapService"
+            android:exported="true"
+            android:permission="android.permission.BIND_NFC_SERVICE">
+            <intent-filter>
+                <action android:name="android.nfc.cardemulation.action.HOST_APDU_SERVICE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.nfc.cardemulation.host_apdu_service"
+                android:resource="@xml/tap_service"/>
+        </service>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

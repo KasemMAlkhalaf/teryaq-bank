@@ -126,6 +126,8 @@ return [
     'payments' => [
         'default_ttl_minutes' => 30,
         'max_ttl_minutes' => 1440,
+        // Asked from the owner's app, with the customer standing there.
+        'app_ttl_minutes' => 5,
         // How long a customer has to approve an automatic-payment request.
         'mandate_approval_minutes' => 1440,
         // What the QR code / link carries; the app opens it.

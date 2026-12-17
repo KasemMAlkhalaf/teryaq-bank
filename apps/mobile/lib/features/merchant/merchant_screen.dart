@@ -3,10 +3,13 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/api/models.dart';
 import '../../core/money.dart';
+import '../../core/nfc.dart';
 import '../../core/scope.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/pin_pad.dart';
+import 'receive_payment_screen.dart';
+import 'write_tag_screen.dart';
 
 /// The owner's business: balance, the shop QR to print, today's money and
 /// moving the takings to the personal wallet.
@@ -19,6 +22,12 @@ class MerchantScreen extends StatefulWidget {
 
 class _MerchantScreenState extends State<MerchantScreen> {
   late Future<(MerchantAccount, Settlement)> _load = _fetch();
+  final Future<NfcState> _nfc = Nfc.instance.state();
+
+  Future<void> _receive() async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ReceivePaymentScreen()));
+    if (mounted) setState(() { _load = _fetch(); });
+  }
 
   Future<(MerchantAccount, Settlement)> _fetch() async {
     final api = AppScope.of(context).api;
@@ -59,6 +68,10 @@ class _MerchantScreenState extends State<MerchantScreen> {
               Text(m.name, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
               Text('رصيد التاجر: ${Money.format(m.balance)}', textAlign: TextAlign.center, style: const TextStyle(color: BrandColors.textMuted)),
               const SizedBox(height: 16),
+              if (m.active) ...[
+                FilledButton.icon(key: const ValueKey('receive'), onPressed: _receive, icon: const Icon(Icons.contactless_rounded), label: const Text('استلام مبلغ من زبون')),
+                const SizedBox(height: 16),
+              ],
               if (m.qrPayload != null)
                 Center(
                   child: Container(
@@ -70,6 +83,18 @@ class _MerchantScreenState extends State<MerchantScreen> {
                       const Text('اطبعه وضعه عند الصندوق', style: TextStyle(color: BrandColors.textMuted, fontSize: 12)),
                     ]),
                   ),
+                ),
+              if (m.qrPayload != null)
+                FutureBuilder<NfcState>(
+                  future: _nfc,
+                  builder: (context, nfc) => (nfc.data ?? NfcState.none) == NfcState.none
+                      ? const SizedBox.shrink()
+                      : TextButton.icon(
+                          key: const ValueKey('tag'),
+                          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => WriteTagScreen(shop: m.name, link: m.qrPayload!))),
+                          icon: const Icon(Icons.nfc_rounded),
+                          label: const Text('كتابة لصاقة NFC للمحل'),
+                        ),
                 ),
               const SizedBox(height: 16),
               Card(

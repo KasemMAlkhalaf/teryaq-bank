@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../core/nfc.dart';
 import '../../core/pay_link.dart';
 import '../../core/scope.dart';
 import '../../core/theme.dart';
@@ -41,6 +42,7 @@ class ScanScreen extends StatefulWidget {
 
 class _ScanScreenState extends State<ScanScreen> {
   final _manual = TextEditingController();
+  final Future<NfcState> _nfc = Nfc.instance.state();
   bool _handled = false;
 
   @override
@@ -96,6 +98,21 @@ class _ScanScreenState extends State<ScanScreen> {
                 ],
               ),
             ),
+          FutureBuilder<NfcState>(
+            future: _nfc,
+            builder: (context, nfc) => switch (nfc.data ?? NfcState.none) {
+              NfcState.none => const SizedBox.shrink(),
+              NfcState.off => TextButton.icon(onPressed: Nfc.instance.openSettings, icon: const Icon(Icons.contactless_outlined), label: const Text('شغّل NFC للدفع باللمس')),
+              _ => const Padding(
+                padding: EdgeInsets.only(top: 14),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Icon(Icons.contactless_rounded, color: BrandColors.primary),
+                  SizedBox(width: 8),
+                  Text('أو قرّب موبايلك من لصاقة المحل', style: TextStyle(fontWeight: FontWeight.w700)),
+                ]),
+              ),
+            },
+          ),
           const SizedBox(height: 20),
           const Text('أو أدخل الرمز يدوياً', style: TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),

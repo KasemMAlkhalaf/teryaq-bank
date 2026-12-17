@@ -12,6 +12,7 @@
 
 - **Customers:** secure sign-in, transaction PIN, send money by phone number, receive with a QR code, scan to pay, cash-out codes, bills and statements.
 - **Merchants:** QR payments and a payment API. Teryaq Market and Teryaq Taxi pay through it.
+- **Tap to pay (NFC):** the shop enters an amount and the customer touches the shop's Android phone, or a sticker at the counter, then confirms with the PIN. iPhones open the same payment in the web app.
 - **Automatic payments:** the customer approves once with the PIN, with a maximum amount and how often it can be taken, and can stop it from the app. [Gym Pro](https://github.com/KasemMAlkhalaf/gym-management) renews its subscriptions this way.
 - **Staff dashboard:** identity checks, fraud alerts, customers, merchants, agents, the ledger and an audit log.
 - **Every transaction** is recorded in a double-entry ledger, so the balances always add up.

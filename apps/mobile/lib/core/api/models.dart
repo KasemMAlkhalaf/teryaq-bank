@@ -262,6 +262,32 @@ class PayRequest {
   final String? reference;
 }
 
+/// The same request seen by the shop's owner, who waits for it to be paid.
+class ShopPayment {
+  const ShopPayment({required this.id, required this.status, required this.amount, required this.link, this.net, this.reference});
+
+  factory ShopPayment.fromJson(Json j) => ShopPayment(
+    id: '${j['id']}',
+    status: '${j['status']}',
+    amount: _int(j['amount_minor']),
+    link: '${j['qr_payload']}',
+    net: j['net_minor'] as int?,
+    reference: j['ledger_reference'] as String?,
+  );
+
+  final String id;
+  final String status;
+  final int amount;
+
+  /// teryaqpay://pay/{id}
+  final String link;
+  final int? net;
+  final String? reference;
+
+  bool get waiting => status == 'requires_payment';
+  bool get paid => status == 'succeeded';
+}
+
 /// An automatic payment a merchant asks for, or the customer has approved.
 class Mandate {
   const Mandate({required this.id, required this.merchant, required this.description, required this.maxAmount, required this.intervalDays, required this.status, required this.statusLabel, required this.approvable});
