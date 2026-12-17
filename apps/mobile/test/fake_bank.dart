@@ -17,6 +17,13 @@ class FakeBank {
   bool expireTokens = false;
   List<String> roles = ['customer'];
   int agentFloat = 500000000;
+  String mandateStatus = 'pending';
+
+  Map<String, dynamic> get _mandate => {
+    'id': 'mnd_test', 'merchant': {'name': 'جيم برو (تجريبي)', 'category': 'services'}, 'description': 'اشتراك شهري',
+    'max_amount_minor': 15000000, 'interval_days': 25, 'status': mandateStatus,
+    'status_label': {'pending': 'بانتظار موافقتك', 'active': 'مفعّل', 'revoked': 'ملغى'}[mandateStatus], 'approvable': mandateStatus == 'pending',
+  };
 
   ApiClient client() => ApiClient(baseUrl: 'http://bank.test/api/v1', tokens: store, client: MockClient(_handle));
 
@@ -106,6 +113,17 @@ class FakeBank {
         if (!pinOk()) return badPin();
         _move('payment', 'دفع', false, 9000000, 'ترياق ماركت (تجريبي)');
         return _json({'data': {'payment': 'pi_test', 'reference': movements.first['reference'], 'merchant': 'ترياق ماركت (تجريبي)', 'amount_minor': 9000000, 'fee_minor': 0, 'balance_after_minor': balance}});
+      case ('GET', 'pay/mandates'):
+        return _json({'data': [if (mandateStatus != 'pending') _mandate]});
+      case ('GET', 'pay/mandates/mnd_test'):
+        return _json({'data': _mandate});
+      case ('POST', 'pay/mandates/mnd_test/approve'):
+        if (!pinOk()) return badPin();
+        mandateStatus = 'active';
+        return _json({'data': _mandate});
+      case ('POST', 'pay/mandates/mnd_test/revoke'):
+        mandateStatus = 'revoked';
+        return _json({'data': _mandate});
       case ('GET', 'bills/billers'):
         return _json({'data': [
           {'code': 'demo-electricity', 'name': 'الكهرباء (تجريبي)', 'category': 'electricity', 'account_label': 'رقم الاشتراك', 'partial': false},

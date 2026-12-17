@@ -6,11 +6,13 @@ import '../../core/pay_link.dart';
 import '../../core/scope.dart';
 import '../../core/theme.dart';
 import '../send/send_screen.dart';
+import 'mandate_screens.dart';
 import 'pay_screens.dart';
 
 /// The screen a scanned code or a teryaqpay:// link asks for.
 Widget payLinkScreen(PayLink link) => switch (link) {
   PayRequestLink(:final id) => PayRequestScreen(id: id),
+  MandateLink(:final id) => MandateScreen(id: id),
   ShopLink(:final code) => PayShopScreen(code: code),
   PersonLink(:final to) => SendScreen(to: to),
 };

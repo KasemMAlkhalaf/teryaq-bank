@@ -2,8 +2,10 @@
 
 use App\Modules\Identity\Permissions;
 use App\Modules\Merchants\Http\AdminMerchantsController;
+use App\Modules\Merchants\Http\MandateController;
 use App\Modules\Merchants\Http\MerchantApiController;
 use App\Modules\Merchants\Http\MerchantController;
+use App\Modules\Merchants\Http\MerchantMandatesController;
 use App\Modules\Merchants\Http\PayController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +18,22 @@ Route::prefix('merchant-api/payments')->name('v1.merchant-api.')->withoutMiddlew
         Route::post('{payment}/cancel', [MerchantApiController::class, 'cancel'])->name('cancel');
         Route::post('{payment}/refunds', [MerchantApiController::class, 'refund'])->middleware('idempotent')->name('refund');
     });
+
+// Automatic payments: the merchant asks, the customer approves with the PIN.
+Route::prefix('merchant-api/mandates')->name('v1.merchant-api.mandates.')->withoutMiddleware('throttle:api')
+    ->middleware(['merchant.key', 'throttle:merchant-api'])->group(function () {
+        Route::post('/', [MerchantMandatesController::class, 'create'])->middleware('idempotent')->name('create');
+        Route::get('{mandate}', [MerchantMandatesController::class, 'show'])->name('show');
+        Route::post('{mandate}/cancel', [MerchantMandatesController::class, 'cancel'])->name('cancel');
+        Route::post('{mandate}/charges', [MerchantMandatesController::class, 'charge'])->middleware('idempotent')->name('charge');
+    });
+
+Route::prefix('pay/mandates')->name('v1.pay.mandates.')->middleware(['auth:sanctum', 'active', 'phone.verified', 'throttle:money'])->group(function () {
+    Route::get('/', [MandateController::class, 'index'])->name('index');
+    Route::get('{mandate}', [MandateController::class, 'show'])->name('show');
+    Route::post('{mandate}/approve', [MandateController::class, 'approve'])->name('approve');
+    Route::post('{mandate}/revoke', [MandateController::class, 'revoke'])->name('revoke');
+});
 
 // The paying customer (after scanning a QR code or opening a link).
 Route::prefix('pay')->name('v1.pay.')->middleware(['auth:sanctum', 'active', 'phone.verified', 'throttle:money'])->group(function () {

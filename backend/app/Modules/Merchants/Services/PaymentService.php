@@ -14,6 +14,7 @@ use App\Modules\Ledger\Services\LedgerService;
 use App\Modules\Merchants\Models\Merchant;
 use App\Modules\Merchants\Models\MerchantApiKey;
 use App\Modules\Merchants\Models\PaymentIntent;
+use App\Modules\Merchants\Models\PaymentMandate;
 use App\Modules\Merchants\Models\PaymentRefund;
 use App\Modules\Wallets\Services\Limits;
 use App\Modules\Wallets\Services\RecipientResolver;
@@ -139,6 +140,32 @@ class PaymentService
 
             return $this->settle($payer, $intent->id, "payment:u{$payer->id}:{$scoped}");
         });
+    }
+
+    /**
+     * An automatic payment. {@see MandateService::charge()} calls this inside its
+     * transaction, with the mandate locked and its own rules already checked:
+     * the PIN was given when the customer approved the mandate.
+     */
+    public function chargeMandate(PaymentMandate $mandate, ?MerchantApiKey $key, int $amount, ?string $reference, ?string $description, string $idempotencyKey): PaymentIntent
+    {
+        $intent = new PaymentIntent;
+        $intent->forceFill([
+            'id' => PaymentIntent::newId(),
+            'merchant_id' => $mandate->merchant_id,
+            'mandate_id' => $mandate->id,
+            'api_key_id' => $key?->id ?? $mandate->api_key_id,
+            'source' => 'mandate',
+            'amount_minor' => $amount,
+            'currency' => $mandate->currency,
+            'status' => 'requires_payment',
+            'merchant_reference' => $reference,
+            'description' => $description,
+            'idempotency_key' => $idempotencyKey,
+            'expires_at' => now()->addMinutes(5),
+        ])->save();
+
+        return $this->settle($mandate->payer, $intent->id, "payment:{$intent->id}");
     }
 
     /** Partial or full refund to the payer; [actor] is the API key or the owner. */

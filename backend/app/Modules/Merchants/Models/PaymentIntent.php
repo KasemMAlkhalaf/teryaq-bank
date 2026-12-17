@@ -88,6 +88,7 @@ class PaymentIntent extends Model
             'reference' => $this->merchant_reference,
             'description' => $this->description,
             'source' => $this->source,
+            'mandate' => $this->mandate_id,
             'qr_payload' => $this->qrPayload(),
             'ledger_reference' => $this->entry?->reference,
             'metadata' => $this->metadata,

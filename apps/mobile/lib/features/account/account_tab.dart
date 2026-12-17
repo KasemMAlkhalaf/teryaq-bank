@@ -8,6 +8,7 @@ import '../../widgets/brand.dart';
 import '../agent/agent_screen.dart';
 import '../kyc/kyc_screen.dart';
 import '../merchant/merchant_screen.dart';
+import '../pay/mandate_screens.dart';
 import 'pin_screen.dart';
 
 /// Profile, verification level, PIN, business screens and sign-out.
@@ -99,6 +100,14 @@ class _AccountTabState extends State<AccountTab> {
               subtitle: Text(user.pinSet ? 'مُفعّل' : 'لم يُنشأ بعد'),
               trailing: const Icon(Icons.chevron_left_rounded, color: BrandColors.textMuted),
               onTap: () => _open(const PinScreen()),
+            ),
+            ListTile(
+              key: const ValueKey('mandates'),
+              leading: const IconTile(Icons.autorenew_rounded, size: 40),
+              title: const Text('الخصم التلقائي'),
+              subtitle: const Text('الجهات المسموح لها بالخصم من محفظتك'),
+              trailing: const Icon(Icons.chevron_left_rounded, color: BrandColors.textMuted),
+              onTap: () => _open(const MandatesScreen()),
             ),
           ]),
         ),

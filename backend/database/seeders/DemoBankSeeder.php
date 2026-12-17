@@ -151,6 +151,7 @@ class DemoBankSeeder extends Seeder
             ['+963999000031', 'مالك تجريبي - ترياق ماركت', 'ترياق ماركت (تجريبي)', 'online'],
             ['+963999000032', 'مالك تجريبي - بقالة الحي', 'بقالة الحي (تجريبي)', 'grocery'],
             ['+963999000033', 'مالك تجريبي - ترياق تاكسي', 'ترياق تاكسي (تجريبي)', 'transport'],
+            ['+963999000034', 'مالك تجريبي - جيم برو', 'جيم برو (تجريبي)', 'services'],
         ] as [$phone, $ownerName, $shop, $category]) {
             $owner = $this->user($phone, $ownerName, verified: true);
             $owner->assignRole(RoleName::Customer);

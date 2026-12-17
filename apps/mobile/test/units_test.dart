@@ -19,6 +19,8 @@ void main() {
   test('payment links and codes are recognised', () {
     expect((PayLink.parse('teryaqpay://pay/pi_abc123') as PayRequestLink).id, 'pi_abc123');
     expect((PayLink.parse(' pi_abc123 ') as PayRequestLink).id, 'pi_abc123'); // copied from a web checkout
+    expect((PayLink.parse('teryaqpay://mandate/mnd_abc123') as MandateLink).id, 'mnd_abc123');
+    expect(PayLink.parse('teryaqpay://mandate/pi_abc123'), isNull);
     expect((PayLink.parse('teryaqpay://m/k7q2mx9a') as ShopLink).code, 'K7Q2MX9A');
     expect((PayLink.parse('teryaqpay://w/700000000112') as PersonLink).to, '700000000112');
     expect((PayLink.parse('7000 0000 0112') as PersonLink).to, '700000000112');

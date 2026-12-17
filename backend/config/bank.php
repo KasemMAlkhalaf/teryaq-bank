@@ -126,6 +126,8 @@ return [
     'payments' => [
         'default_ttl_minutes' => 30,
         'max_ttl_minutes' => 1440,
+        // How long a customer has to approve an automatic-payment request.
+        'mandate_approval_minutes' => 1440,
         // What the QR code / link carries; the app opens it.
         'link_scheme' => 'teryaqpay://',
     ],
@@ -196,6 +198,13 @@ return [
             'key' => env('BANK_DEMO_KASHO_KEY'),
             'webhook_secret' => env('BANK_DEMO_KASHO_WEBHOOK_SECRET'),
             'webhook_url' => env('BANK_DEMO_KASHO_WEBHOOK_URL'),
+        ],
+        // Gym Pro (separate project): subscriptions and automatic renewals.
+        'gym' => [
+            'owner' => '+963999000034',
+            'key' => env('BANK_DEMO_GYM_KEY'),
+            'webhook_secret' => env('BANK_DEMO_GYM_WEBHOOK_SECRET'),
+            'webhook_url' => env('BANK_DEMO_GYM_WEBHOOK_URL'),
         ],
     ],
 ];

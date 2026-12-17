@@ -199,6 +199,17 @@ class ApiClient {
     balanceAfter: d['balance_after_minor'] as int?,
   );
 
+  // ------------------------------------------------------------ automatic payments
+
+  Future<List<Mandate>> mandates() async => [for (final m in (await _send('GET', 'pay/mandates'))!['data'] as List) Mandate.fromJson(m as Json)];
+
+  Future<Mandate> mandate(String id) async => Mandate.fromJson(_data(await _send('GET', 'pay/mandates/$id')));
+
+  Future<Mandate> approveMandate(String id, String pin) async =>
+      Mandate.fromJson(_data(await _send('POST', 'pay/mandates/$id/approve', body: {'pin': pin})));
+
+  Future<Mandate> revokeMandate(String id) async => Mandate.fromJson(_data(await _send('POST', 'pay/mandates/$id/revoke')));
+
   // ------------------------------------------------------------ identity (KYC)
 
   Future<KycStatus> kyc() async => KycStatus.fromJson(_data(await _send('GET', 'kyc')));

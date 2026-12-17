@@ -262,6 +262,33 @@ class PayRequest {
   final String? reference;
 }
 
+/// An automatic payment a merchant asks for, or the customer has approved.
+class Mandate {
+  const Mandate({required this.id, required this.merchant, required this.description, required this.maxAmount, required this.intervalDays, required this.status, required this.statusLabel, required this.approvable});
+
+  factory Mandate.fromJson(Json j) => Mandate(
+    id: '${j['id']}',
+    merchant: '${(j['merchant'] as Json)['name']}',
+    description: '${j['description'] ?? ''}',
+    maxAmount: _int(j['max_amount_minor']),
+    intervalDays: _int(j['interval_days']),
+    status: '${j['status']}',
+    statusLabel: '${j['status_label']}',
+    approvable: j['approvable'] == true,
+  );
+
+  final String id;
+  final String merchant;
+  final String description;
+  final int maxAmount;
+  final int intervalDays;
+  final String status;
+  final String statusLabel;
+  final bool approvable;
+
+  bool get active => status == 'active';
+}
+
 class Shop {
   const Shop({required this.code, required this.name, required this.category});
 

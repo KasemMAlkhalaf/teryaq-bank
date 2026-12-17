@@ -77,6 +77,31 @@ void main() {
     expect(find.text('نقطة الوكيل'), findsOneWidget);
   });
 
+  testWidgets('an automatic payment link is approved with the PIN and can be stopped', (tester) async {
+    final bank = FakeBank();
+    final links = StreamController<Uri>();
+    addTearDown(links.close);
+    await signIn(tester, bank, links: links.stream);
+    links.add(Uri.parse('teryaqpay://mandate/mnd_test'));
+    await tester.pumpAndSettle();
+    expect(find.text('جيم برو (تجريبي)'), findsOneWidget);
+    expect(find.text('150,000 ل.س'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('approve')));
+    await tester.pumpAndSettle();
+    await typePin(tester, '246810');
+    expect(bank.mandateStatus, 'active');
+    expect(find.text('مفعّل'), findsOneWidget);
+    expect(bank.balance, 75000000); // approving moves no money
+
+    await tester.ensureVisible(find.byKey(const ValueKey('stop')));
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    await tester.tap(find.byKey(const ValueKey('stop')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('stop-yes')));
+    await tester.pumpAndSettle();
+    expect(bank.mandateStatus, 'revoked');
+  });
+
   testWidgets('a customer has no agent balance card', (tester) async {
     final bank = FakeBank();
     await signIn(tester, bank);

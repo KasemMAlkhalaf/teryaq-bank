@@ -273,6 +273,10 @@ A Next.js app in `apps/staff-dashboard`.
   - **Who holds what:** the issuer holds the card numbers and the network membership; the bank holds the money and decides each authorization against the wallet.
   - **Why:** this keeps the bank out of PCI card-data scope.
   - **Real issuing** starts only with a signed partner and that partner's API (a new `CardIssuer` driver).
+- **ADR-13: automatic payments are a mandate the bank enforces.**
+  - **Consent:** the customer approves one merchant, a maximum per charge and a minimum interval, with the PIN. A higher price needs a new mandate.
+  - **Enforcement:** the bank refuses a charge above the maximum or before the interval, whatever the merchant asks. Balance, KYC limits, freezes and the security hold apply as for any payment.
+  - **Ending it:** either side, at once. A charge is an ordinary payment intent (`source = mandate`), so refunds, settlement and webhooks work unchanged.
 - **ADR-6: the 24-hour security hold after recovery.** Taking over a phone number is the most likely attack. The hold gives the real owner time to notice the SMS and call us.
 
 ## Data model
