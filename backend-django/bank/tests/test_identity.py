@@ -1,5 +1,7 @@
 import json
 
+from django.test import override_settings
+
 from bank import identity
 from bank.models import AuditLog, User
 from bank.shared.clock import travel
@@ -80,6 +82,7 @@ class AuthTest(BankTestCase):
         self.post("auth/logout-all", {}, laptop).assert_status(204)
         self.assertEqual(user.tokens().count(), 0)
 
+    @override_settings(TOKEN_EXPIRATION_MINUTES=720)  # the .env.example value Laravel's tests ran with
     def test_tokens_expire_after_a_working_day(self):
         headers = self.sign_in(self.make_user(password="secret123"), "secret123")
         travel(721 * 60)
