@@ -5,16 +5,16 @@ name: teryaq-bank
 
 x-backend: &backend
   build:
-    # The image copies nothing from the repo (code is bind-mounted).
-    context: infrastructure/docker/php
-  image: teryaq-bank-php:dev
-  working_dir: /app
-  volumes:
-    - ./backend:/app
-    # vendor lives in a named volume: much faster than the Windows bind mount.
-    - vendor:/app/vendor
-  # No env_file: Laravel reads backend/.env itself. Exporting it as real
-  # environment variables would override the test settings in phpunit.xml.
+    context: backend-django
+  image: teryaq-bank-api:dev
+  environment: &backend-env
+    ROLE: web
+    APP_ENV: local
+    APP_DEBUG: "true"
+    APP_TIMEZONE: Asia/Damascus
+    DB_HOST: db
+    DB_PASSWORD: ${DB_PASSWORD:-bank_dev_password}
+    REDIS_HOST: redis
   depends_on:
     db:
       condition: service_healthy
@@ -24,15 +24,15 @@ x-backend: &backend
 services:
   api:
     <<: *backend
-    # Several PHP workers, so parallel requests (and ledger concurrency) are real.
-    environment:
-      PHP_CLI_SERVER_WORKERS: "4"
     ports:
-      - "127.0.0.1:8200:8000"
+      - "127.0.0.1:8200:80"
 
-  queue:
+  worker:
     <<: *backend
-    command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=2"]
+    environment:
+      <<: *backend-env
+      ROLE: worker
+    command: ["python", "manage.py", "scheduler"]
     profiles: ["workers"]
 
   db:
@@ -63,5 +63,4 @@ services:
       retries: 20
 
 volumes:
-  vendor:
   pgdata:

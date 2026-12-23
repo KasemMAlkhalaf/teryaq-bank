@@ -9,7 +9,7 @@ Rules for the port:
 - Same secrets: APP_KEY keys the HMACs and Laravel-compatible encryption (shared/crypto.py); bcrypt $2y$ hashes and
   Sanctum "id|secret" tokens keep working, so nobody is signed out.
 - Naive timestamps in APP_TIMEZONE (live: Asia/Damascus), whole seconds (shared/clock.py).
-- Laravel code stays in ../backend until the Django tests pass; then swap the image on the server.
+- The Laravel code stayed in ../backend until the Django tests passed; it now lives under the git tag `laravel-final`.
 
 Layout: bank/<module>.py per Laravel module (services + views), bank/urls.py, bank/models.py, bank/shared/*.
 Tests: bank/tests, run against a scratch Postgres on port 5440 (DB_PORT=5440 DB_USERNAME=postgres).

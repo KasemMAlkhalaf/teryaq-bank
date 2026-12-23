@@ -17,6 +17,6 @@
 - **Staff dashboard:** identity checks, fraud alerts, customers, merchants, agents, the ledger and an audit log.
 - **Every transaction** is recorded in a double-entry ledger, so the balances always add up.
 
-Built with Django, PostgreSQL, Flutter and Next.js. The backend was first written in Laravel; the Django version keeps the same API and runs the live demo.
+Built with Django, PostgreSQL, Flutter and Next.js. The backend was first written in Laravel (kept under the `laravel-final` tag); the Django version keeps the same API and runs the live demo.
 
 Part of the Teryaq platform: [Maps](https://github.com/KasemMAlkhalaf/teryaq-maps) · [Market](https://github.com/KasemMAlkhalaf/teryaq-market)

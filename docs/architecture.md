@@ -1,5 +1,7 @@
 # Teryaq Bank: architecture
 
+> **Backend now in Django** (`backend-django/`, same API and database; see its PORTING.md). This document was written for the first, Laravel version: its file paths and class names refer to that code, kept under the git tag `laravel-final`. The module design, data model and decisions still apply.
+
 ```
  Flutter app (Phase 4) ──┐
  Staff dashboard (5) ────┼──> Laravel API (/api/v1, :8200) ──> PostgreSQL 17 (ledger, users, audit)
